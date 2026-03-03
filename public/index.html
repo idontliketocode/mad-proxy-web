@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mad Proxy — Advanced Proxy Intelligence</title>
+  <meta name="description" content="Mad Proxy — Find, test and verify residential proxies by ISP and location.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    :root {
+      --bg: #000000;
+      --card: rgba(15, 15, 15, .85);
+      --border: rgba(255, 255, 255, .08);
+      --border-h: rgba(255, 255, 255, .3);
+      --p: #FFFFFF;
+      --p-h: #E5E5E5;
+      --cyan: #B3B3B3;
+      --green: #CCCCCC;
+      --green-h: #FFFFFF;
+      --amber: #888888;
+      --red: #555555;
+      --text: #FFFFFF;
+      --muted: #888888;
+      --r: 18px;
+      --rs: 10px;
+    }
+
+    html,
+    body {
+      height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, .12);
+      border-radius: 4px
+    }
+
+    /* BG */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-canvas::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 15% 20%, rgba(255, 255, 255, .04) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 85% 70%, rgba(255, 255, 255, .03) 0%, transparent 60%), radial-gradient(ellipse 50% 40% at 50% 100%, rgba(255, 255, 255, .02) 0%, transparent 60%);
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      height: 100vh;
+      padding: 16px 16px 0;
+      box-sizing: border-box;
+    }
+
+    /* Tubelight Navbar CSS */
+
+    .tn-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 6px 6px;
+      border-radius: 999px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .tn-item {
+      position: relative;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 24px;
+      border-radius: 999px;
+      transition: color 0.3s, background 0.3s;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tn-item:hover {
+      color: #fff;
+    }
+
+    .tn-item.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tn-item svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2.5;
+    }
+
+    .tn-lamp {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      z-index: -1;
+      display: none;
+    }
+
+    .tn-item.active .tn-lamp {
+      display: block;
+    }
+
+    .tn-lamp-light {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 4px;
+      background: #ffffff;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .tn-lamp-light::before {
+      content: '';
+      position: absolute;
+      width: 48px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      filter: blur(8px);
+      top: -8px;
+      left: -8px;
+    }
+
+    .tn-lamp-light::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      filter: blur(4px);
+      top: -4px;
+      left: 8px;
+    }
+
+    @media(max-width: 768px) {
+      .tn-item .tn-name {
+        display: none;
+      }
+
+      .tn-item {
+        padding: 10px 16px;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      position: relative;
+      transition: border-color .3s, box-shadow .3s, max-height .4s ease;
+      animation: fadeUp .45s ease both;
+    }
+
+    /* Auto-minimize Stage 1 */
+    .card.automin {
+      max-height: 62px;
+      overflow: hidden;
+      opacity: 0.8;
+    }
+
+    .card.automin:hover {
+      max-height: 500px;
+      opacity: 1;
+    }
+
+    .card:hover {
+      border-color: var(--border-h);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+    }
+
+
+    /* Sections */
+    .sec-hdr {
+      margin-bottom: 8px;
+    }
+
+    .sec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .12);
+      color: var(--p-h);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .sec-badge.cyan {
+      background: rgba(255, 255, 255, .06);
+      border-color: rgba(255, 255, 255, .12);
+      color: var(--cyan);
+    }
+
+    .sec-badge.green {
+      background: rgba(16, 185, 129, .08);
+      border-color: rgba(16, 185, 129, .2);
+      color: var(--green);
+    }
+
+    .sec-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .sec-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Inputs */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .fl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    input[type=text],
+    input[type=password] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 12px 18px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    input:focus {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+    }
+
+    input::placeholder {
+      color: var(--muted);
+    }
+
+    /* ── ISP Autocomplete ───────────────────────────────────── */
+    .ac-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .ac-input-wrap {
+      position: relative;
+    }
+
+    .ac-input-wrap input {
+      padding-right: 38px;
+    }
+
+    .ac-clear {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px;
+      display: none;
+    }
+
+    .ac-clear.show {
+      display: block;
+    }
+
+    .ac-clear:hover {
+      color: var(--text);
+    }
+
+    .ac-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      background: rgba(15, 15, 15, .95);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 18px;
+      max-height: 195px;
+      overflow-y: auto;
+      z-index: 500;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .05);
+      display: none;
+    }
+
+    .ac-dropdown.open {
+      display: block;
+      animation: dropIn .18s ease;
+    }
+
+    .ac-item {
+      padding: 10px 18px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      transition: background 0.2s;
+    }
+
+    .ac-item:last-child {
+      border-bottom: none;
+    }
+
+    .ac-item:hover,
+    .ac-item.focused {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .ac-item-main {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ac-item-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    @keyframes dropIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .ac-group {
+      padding: 8px 0 2px;
+    }
+
+    .ac-group-label {
+      padding: 4px 13px 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: rgba(138, 155, 181, .55);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .ac-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 13px;
+      cursor: pointer;
+      transition: background .12s;
+      gap: 10px;
+    }
+
+    .ac-item:hover,
+    .ac-item.focused {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .ac-item-name {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .ac-item-asn {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: 'Consolas', monospace;
+      white-space: nowrap;
+    }
+
+    .ac-item-name em {
+      color: var(--p-h);
+      font-style: normal;
+    }
+
+    .ac-no-result {
+      padding: 18px 13px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 12px 24px;
+      transition: all .18s;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-find,
+    .btn-check {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      width: 100%;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      width: auto;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-find:hover,
+    .btn-primary:hover,
+    .btn-check:hover {
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.4);
+      filter: brightness(1.1);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, .02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      padding: 9px 18px;
+      font-size: 12px;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255, 255, 255, .15);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, .2);
+      color: #fff;
+      width: 100%;
+      padding: 11px;
+      font-size: 13px;
+    }
+
+    .btn-copy:hover {
+      background: rgba(255, 255, 255, .05);
+      box-shadow: 0 0 14px rgba(255, 255, 255, .05);
+    }
+
+    /* Seg ctrl */
+    .seg-ctrl {
+      display: flex;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      overflow: visible;
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding: 12px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      transition: all .22s;
+    }
+
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.05);
+    }
+
+    .seg-btn:not(.active):hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, .08);
+    }
+
+    /* Creds */
+    .cred-saved {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(16, 185, 129, .07);
+      border: 1px solid rgba(16, 185, 129, .2);
+      border-radius: var(--rs);
+      padding: 11px 14px;
+    }
+
+    .cred-saved-txt {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .cred-panel {
+      display: none;
+    }
+
+    .cred-panel.open {
+      display: block;
+      animation: slideDown .25s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* Progress */
+    .prog-bg {
+      background: rgba(255, 255, 255, .05);
+      border-radius: 999px;
+      height: 3px;
+      overflow: hidden;
+      margin: 12px 0 4px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p), var(--cyan), var(--green));
+      background-size: 300%;
+      transition: width .4s;
+      width: 0%;
+    }
+
+    .prog-fill.pulse {
+      width: 42%;
+      animation: sweep 1.5s linear infinite;
+    }
+
+    @keyframes sweep {
+      0% {
+        background-position: 100%;
+      }
+
+      100% {
+        background-position: -100%;
+      }
+    }
+
+    .status-txt {
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    /* Log */
+    .log-box {
+      background: rgba(3, 7, 14, .8);
+      border: 1px solid var(--border);
+      border-radius: var(--rs);
+      padding: 10px 13px;
+      height: 195px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .ll {
+      display: block;
+    }
+
+    .lo {
+      color: #34D399;
+    }
+
+    .le {
+      color: #F87171;
+    }
+
+    .lw {
+      color: #FBBF24;
+    }
+
+    .ld {
+      color: #64748B;
+    }
+
+    .li {
+      color: #67E8F9;
+    }
+
+    /* Result */
+    .result-box {
+      background: rgba(3, 7, 14, .8);
+      border: 1px solid rgba(16, 185, 129, .2);
+      border-radius: var(--rs);
+      padding: 14px 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      color: var(--green);
+      word-break: break-all;
+      min-height: 58px;
+      transition: box-shadow .5s, border-color .5s;
+    }
+
+    .result-box.glow {
+      box-shadow: 0 0 30px rgba(16, 185, 129, .18), inset 0 0 20px rgba(16, 185, 129, .04);
+      border-color: rgba(16, 185, 129, .4);
+    }
+
+    .rph {
+      color: var(--muted);
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    /* Detail */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px 16px;
+      margin-top: 16px;
+    }
+
+    /* Spline 3D Spotlight */
+    .spline-card {
+      background: #000000;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin: 8px auto 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      max-width: 1600px;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .spline-content {
+      flex: 1;
+      padding: 32px;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 60px;
+    }
+
+    .spline-content h1 {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(to bottom, #FAFAFA, #737373);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+      font-family: inherit;
+      line-height: 1.2;
+    }
+
+    .spline-content p {
+      color: #A3A3A3;
+      max-width: 500px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .st-panes {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .st-pane {
+      flex: 1;
+      min-height: 0;
+    }
+
+    #pane-st3 .card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #repScoreWrap {
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #repScoreWrap.show {
+      display: flex;
+    }
+
+    #srcList {
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Tune for 1980×1080: keep rep list inside panel */
+    @media (min-width: 1600px) and (min-height: 900px) {
+      #pane-st3 .rep-row {
+        padding: 10px 0 6px;
+      }
+      #pane-st3 .src-card {
+        padding: 8px 11px;
+      }
+      #pane-st3 .src-detail {
+        font-size: 10px;
+      }
+    }
+
+    .spline-container {
+      flex: 1;
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+      clip-path: inset(0 0 56px 0);
+    }
+
+    spline-viewer {
+      width: 100%;
+      height: 100%;
+    }
+
+    spline-viewer::part(logo) {
+      display: none !important;
+    }
+
+    @media(max-width: 900px) {
+      html,
+      body {
+        overflow-y: auto;
+        height: auto;
+      }
+
+      .app {
+        height: auto;
+        min-height: 100vh;
+        padding: 16px;
+      }
+
+      .spline-card {
+        flex-direction: column;
+        height: auto;
+        margin: 16px;
+      }
+
+      .spline-content {
+        padding: 32px 24px;
+      }
+
+      .spline-container {
+        height: 350px;
+        overflow: hidden;
+        clip-path: inset(0 0 56px 0);
+      }
+    }
+
+    @media(max-width:1100px) {
+      .detail-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .di {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dk {
+      font-size: 9.5px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .dv {
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .dv.hi {
+      color: var(--green);
+    }
+
+    /* Postcode */
+    .pc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: var(--rs);
+      border: 1px solid var(--border);
+    }
+
+    .pc-item .pk {
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .pc-item .pv {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pc-item.big .pv {
+      font-size: 22px;
+      color: var(--cyan);
+      letter-spacing: -0.5px;
+    }
+
+    /* Reputation */
+    .rep-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 0 10px;
+    }
+
+    .rep-ring {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all .6s;
+    }
+
+    .rep-ring.clean {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 22px rgba(16, 185, 129, .25);
+    }
+
+    .rep-ring.suspect {
+      border-color: var(--amber);
+      color: var(--amber);
+      box-shadow: 0 0 22px rgba(245, 158, 11, .25);
+    }
+
+    .rep-ring.risky {
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 0 22px rgba(239, 68, 68, .25);
+    }
+
+    .rep-ring.unknown {
+      border-color: var(--muted);
+      color: var(--muted);
+    }
+
+    .rep-ring .rnum {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .rep-ring .rlbl {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      opacity: .7;
+    }
+
+    .rep-info {
+      flex: 1;
+    }
+
+    .rep-verdict {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .rep-verdict.clean {
+      color: var(--green);
+    }
+
+    .rep-verdict.suspect {
+      color: var(--amber);
+    }
+
+    .rep-verdict.risky {
+      color: var(--red);
+    }
+
+    .rep-verdict.unknown {
+      color: var(--muted);
+    }
+
+    .rep-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .src-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+      overscroll-behavior: contain;
+    }
+
+    .src-card {
+      background: rgba(6, 11, 20, .7);
+      border: 1px solid var(--border);
+      border-radius: var(--rs);
+      padding: 10px 13px;
+      transition: border-color .2s;
+    }
+
+    .src-card:hover {
+      border-color: var(--border-h);
+    }
+
+    .src-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .src-name {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .src-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .src-pill.clean {
+      background: rgba(16, 185, 129, .12);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, .25);
+    }
+
+    .src-pill.suspect {
+      background: rgba(245, 158, 11, .12);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, .25);
+    }
+
+    .src-pill.risky {
+      background: rgba(239, 68, 68, .12);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, .25);
+    }
+
+    .src-pill.na {
+      background: rgba(138, 155, 181, .08);
+      color: var(--muted);
+      border: 1px solid rgba(138, 155, 181, .15);
+    }
+
+    .src-bar-bg {
+      height: 2.5px;
+      background: rgba(255, 255, 255, .06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .src-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width .8s cubic-bezier(.34, 1.2, .64, 1);
+    }
+
+    .src-detail {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .div {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-row input {
+      flex: 1;
+    }
+
+    footer {
+      background: #111111;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: auto;
+      width: 100%;
+    }
+
+    /* Auth */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      backdrop-filter: blur(32px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.6s ease;
+    }
+
+    #authPage {
+      background: radial-gradient(circle at top right, #111111, #000000);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(10, 10, 10, 0.7);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 32px;
+      padding: 48px;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      position: relative;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 32px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent, rgba(255, 255, 255, 0.04));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 40px;
+      justify-content: center;
+    }
+
+    .auth-tab {
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .auth-tab.active {
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .auth-tab::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      width: 0;
+      height: 3px;
+      background: var(--p);
+      transition: all 0.3s;
+      transform: translateX(-50%);
+      border-radius: 4px;
+    }
+
+    .auth-tab.active::after {
+      width: 24px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: rgba(38, 38, 38, .95);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--rs);
+      padding: 10px 24px;
+      font-size: 13px;
+      color: var(--text);
+      transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), opacity .32s;
+      opacity: 0;
+      z-index: 1001;
+      pointer-events: none;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .5);
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="dns-prefetch" href="https://unpkg.com">
+  <link rel="modulepreload" href="https://unpkg.com/@splinetool/viewer@1.0.51/build/spline-viewer.js">
+</head>
+
+<body>
+  <div id="authPage" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="showAuth('login')">Login</div>
+        <div class="auth-tab" id="tab-signup" onclick="showAuth('signup')">Register</div>
+      </div>
+
+      <div id="loginForm">
+        <div class="field" style="margin-bottom: 20px;">
+          <div class="fl">Identity</div>
+          <input type="text" id="auth-user" placeholder="Username" style="height: 48px; font-size: 14px;">
+        </div>
+        <div class="field" style="margin-bottom: 24px;">
+          <div class="fl">Security Key</div>
+          <input type="password" id="auth-pass" placeholder="••••••••" style="height: 48px; font-size: 14px;">
+        </div>
+        <button class="btn btn-find" style="height: 52px; font-size: 15px; font-weight: 700; letter-spacing: 0.5px;"
+          onclick="doAuthAction('login')">Authorize Session</button>
+      </div>
+
+      <div id="signupForm" style="display:none">
+        <div class="field" style="margin-bottom: 20px;">
+          <div class="fl">Preferred Username</div>
+          <input type="text" id="reg-user" placeholder="Choose a name" style="height: 48px; font-size: 14px;">
+        </div>
+        <div class="field" style="margin-bottom: 24px;">
+          <div class="fl">New Passphrase</div>
+          <input type="password" id="reg-pass" placeholder="••••••••" style="height: 48px; font-size: 14px;">
+        </div>
+        <button class="btn btn-find"
+          style="height: 52px; font-size: 15px; font-weight: 700; background: linear-gradient(135deg, var(--cyan), var(--p));"
+          onclick="doAuthAction('register')">Create Access ID</button>
+      </div>
+
+      <p
+        style="text-align:center; color: rgba(255,255,255,0.2); font-size: 11px; margin-top: 32px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600;">
+        Mad Proxy System &copy; 2024
+      </p>
+    </div>
+  </div>
+
+  <div id="appLayer" style="display:none">
+    <div class="bg-canvas">
+      <div class="bg-grid"></div>
+    </div>
+    <div class="app">
+
+      <!-- 3D Spline Banner -->
+      <div class="spline-card" id="splineBanner"
+        style="margin: 0 auto; max-width: 1200px; flex: 1 1 auto; min-height: 0;">
+        <button class="btn btn-ghost" id="logoutBtn" onclick="doLogout()"
+          style="position:absolute; top: 14px; right: 14px; z-index: 20; padding: 7px 14px; font-size: 11px;">Logout</button>
+        <div class="spline-content"
+          style="padding: 24px; padding-left: 40px; display: flex; flex-direction: column; width: 45%; flex-shrink: 0; box-sizing: border-box; height: 100%;">
+
+          <div class="stepper-nav tn-wrap"
+            style="margin-bottom: 24px; justify-content: flex-start; display: inline-flex; width: fit-content; box-sizing: border-box; flex-shrink: 0;">
+            <button class="tn-item st-btn active" id="btn-st1" onclick="showStage(1)"
+              style="background: transparent; border: none; outline: none; padding: 10px 24px; flex: 1; justify-content: center;">
+              <span class="tn-name">Location</span>
+              <div class="tn-lamp">
+                <div class="tn-lamp-light"></div>
+              </div>
+            </button>
+            <button class="tn-item st-btn" id="btn-st2" onclick="showStage(2)"
+              style="background: transparent; border: none; outline: none; padding: 10px 24px; flex: 1; justify-content: center;">
+              <span class="tn-name">Proxy</span>
+              <div class="tn-lamp">
+                <div class="tn-lamp-light"></div>
+              </div>
+            </button>
+            <button class="tn-item st-btn" id="btn-st3" onclick="showStage(3)"
+              style="background: transparent; border: none; outline: none; padding: 10px 24px; flex: 1; justify-content: center;">
+              <span class="tn-name">Reputation</span>
+              <div class="tn-lamp">
+                <div class="tn-lamp-light"></div>
+              </div>
+            </button>
+            <button class="tn-item st-btn" id="btn-st4" onclick="showStage(4)"
+              style="background: transparent; border: none; outline: none; padding: 10px 24px; flex: 1; justify-content: center;">
+              <span class="tn-name">Result</span>
+              <div class="tn-lamp">
+                <div class="tn-lamp-light"></div>
+              </div>
+            </button>
+          </div>
+
+          <div class="st-panes"
+            style="width: 100%; max-width: 460px; position: relative; box-sizing: border-box; flex: 1; padding-right: 8px;">
+
+            <!-- Stage 1 -->
+            <div class="st-pane" id="pane-st1" style="display: block; animation: fadeUp .3s ease;">
+              <div class="card" id="stage1Card"
+                style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                <div class="sec-hdr">
+                  <div class="sec-title">Postcode</div>
+                  <div class="sec-sub">Lookup location by postcode</div>
+                </div>
+                <div class="input-row" style="margin-bottom:8px">
+                  <div class="ac-wrap" style="flex:1">
+                    <div class="ac-input-wrap">
+                      <input type="text" id="pcInput" placeholder="Enter UK Postcode" autocomplete="off"
+                        spellcheck="false" oninput="onAddrInput(this.value)" />
+                      <button class="ac-clear" id="addrClear" onclick="clearAddr()">X</button>
+                    </div>
+                    <div class="ac-dropdown" id="addrDropdown"></div>
+                  </div>
+                  <button class="btn btn-primary" id="lookupBtn" onclick="doLookup()">Look Up</button>
+                </div>
+                <div class="status-txt" id="s1status">Enter a postcode above</div>
+                <div class="div"></div>
+                <div class="pc-grid">
+                  <div class="pc-item big">
+                    <div class="pk">City / Town</div>
+                    <div class="pv" id="f-city">—</div>
+                  </div>
+                  <div class="pc-item">
+                    <div class="pk">County</div>
+                    <div class="pv" id="f-county">—</div>
+                  </div>
+                  <div class="pc-item">
+                    <div class="pk">Region</div>
+                    <div class="pv" id="f-region">—</div>
+                  </div>
+                  <div class="pc-item">
+                    <div class="pk">Country</div>
+                    <div class="pv" id="f-country">—</div>
+                  </div>
+                  <div class="pc-item">
+                    <div class="pk">Latitude</div>
+                    <div class="pv" id="f-lat" style="font-size:13px;color:var(--muted)">—</div>
+                  </div>
+                  <div class="pc-item">
+                    <div class="pk">Longitude</div>
+                    <div class="pv" id="f-lon" style="font-size:13px;color:var(--muted)">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 2 -->
+            <div class="st-pane" id="pane-st2" style="display: none; animation: fadeUp .3s ease;">
+              <div class="card" id="stage2Card"
+                style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                <div class="sec-hdr"
+                  style="margin-bottom:16px; display: flex; align-items: center; justify-content: space-between;">
+                  <div>
+                    <div class="sec-title">Proxy</div>
+                    <div class="sec-sub">Find residential &amp; mobile proxies by ISP and location</div>
+                  </div>
+                  <button class="btn btn-ghost" id="globalResetBtn" onclick="resetAllCreds()"
+                    style="padding: 6px 14px; font-size: 11px; display: none;">Reset Access</button>
+                </div>
+                <div class="fl" style="margin-bottom:8px">Network Type</div>
+                <div class="seg-ctrl" style="margin-bottom:20px">
+                  <button class="seg-btn active" onclick="setType('residential')">Residential</button>
+                  <button class="seg-btn" onclick="setType('mobile')">Mobile</button>
+                </div>
+                <div class="field" style="margin-bottom:18px">
+                  <div class="ac-wrap" id="acWrap">
+                    <div class="ac-input-wrap">
+                      <input type="text" id="ispInput" placeholder="Search ISP name or ASN…" autocomplete="off" />
+                      <button class="ac-clear" id="acClear" onclick="clearIsp()">X</button>
+                    </div>
+                    <div class="ac-dropdown" id="acDropdown"></div>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:18px">
+                  <div class="fl">Target City (Optional)</div>
+                  <input type="text" id="targetCityInput" placeholder="e.g. London, Manchester…" autocomplete="off" />
+                </div>
+                <div id="wrap-residential">
+                  <div class="cred-panel open" id="panel-residential">
+                    <div class="div"></div>
+                    <div class="field">
+                      <div class="fl">Access Username</div><input type="text" id="res-user"
+                        placeholder="Your proxy username" spellcheck="false" />
+                    </div>
+                    <div class="field">
+                      <div class="fl">Access Password</div><input type="password" id="res-pass"
+                        placeholder="Your proxy password" />
+                    </div>
+                    <button class="btn btn-ghost" style="width:100%;margin-top:4px"
+                      onclick="saveCred('residential')">Save Residential Access</button>
+                  </div>
+                </div>
+                <div id="wrap-mobile" style="display:none">
+                  <div class="cred-panel open" id="panel-mobile">
+                    <div class="div"></div>
+                    <div class="field">
+                      <div class="fl">Access Username</div><input type="text" id="mob-user"
+                        placeholder="Your proxy username" spellcheck="false" />
+                    </div>
+                    <div class="field">
+                      <div class="fl">Access Password</div><input type="password" id="mob-pass"
+                        placeholder="Your proxy password" />
+                    </div>
+                    <button class="btn btn-ghost" style="width:100%;margin-top:4px" onclick="saveCred('mobile')">Save
+                      Mobile Access</button>
+                  </div>
+                </div>
+                <div style="margin-top: 20px;">
+                  <button class="btn btn-find" id="findBtn" onclick="doFind()">Find Proxy</button>
+                  <div class="prog-bg" style="margin-top: 12px;">
+                    <div class="prog-fill" id="progBar"></div>
+                  </div>
+                  <div class="status-txt" id="findStatus" style="margin-top: 4px;">Ready</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 3 -->
+            <div class="st-pane" id="pane-st3" style="display: none; animation: fadeUp .3s ease;">
+              <div class="card" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                <div class="sec-hdr">
+                  <div class="sec-title">IP Reputation Check</div>
+                  <div class="sec-sub">Score across 3 databases — lower is cleaner</div>
+                </div>
+                <div class="input-row" style="margin-bottom:6px">
+                  <input type="text" id="repIpInput" placeholder="Exit IP"
+                    spellcheck="false" />
+                  <button class="btn btn-check" id="repBtn" onclick="doRepCheck()"
+                    style="width:auto;padding:11px 18px">Check</button>
+                </div>
+                <div class="status-txt" id="repStatus">Auto-filled by finding proxy</div>
+                <div id="repScoreWrap">
+                  <div class="div"></div>
+                  <div class="rep-row">
+                    <div class="rep-ring unknown" id="repRing">
+                      <div class="rnum" id="repNum">—</div>
+                      <div class="rlbl">/100</div>
+                    </div>
+                    <div class="rep-info">
+                      <div class="rep-verdict unknown" id="repVerdict">—</div>
+                      <div class="rep-sub" id="repSub">0–20 clean · 21–50 suspect · 51+ risky</div>
+                    </div>
+                  </div>
+                  <div class="src-list" id="srcList"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 4: Result -->
+            <div class="st-pane" id="pane-st4" style="display: none; animation: fadeUp .3s ease;">
+              <div class="card" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px">▸ Proxy Line</div>
+                <div class="result-box" id="resultBox"><span class="rph">No result yet — find proxy</span></div>
+                <div class="detail-grid" id="detailGrid" style="display:none">
+                  <div class="di">
+                    <div class="dk">Host</div>
+                    <div class="dv" id="d-host">—</div>
+                  </div>
+                  <div class="di">
+                    <div class="dk">Port</div>
+                    <div class="dv" id="d-port">—</div>
+                  </div>
+                  <div class="di">
+                    <div class="dk">ISP</div>
+                    <div class="dv hi" id="d-isp">—</div>
+                  </div>
+                  <div class="di">
+                    <div class="dk">Exit IP</div>
+                    <div class="dv" id="d-ip">—</div>
+                  </div>
+                  <div class="di">
+                    <div class="dk">Distance</div>
+                    <div class="dv hi" id="d-dist">—</div>
+                  </div>
+                  <div class="di">
+                    <div class="dk">Ping</div>
+                    <div class="dv hi" id="d-ping">—</div>
+                  </div>
+                  <div class="di">
+                    <div class="dk">Username</div>
+                    <div class="dv" id="d-user" style="font-size:10.5px">—</div>
+                  </div>
+                  <div class="di">
+                    <div class="dk">Score</div>
+                    <div class="dv" id="d-score">—</div>
+                  </div>
+                </div>
+                <button class="btn btn-copy" style="margin-top:16px" onclick="copyResult()">Copy Proxy Line</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="spline-container" style="position: relative;">
+          <spline-viewer url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"></spline-viewer>
+        </div>
+      </div>
+
+      <footer>Mad Proxy &copy; 2024 &nbsp;·&nbsp; Real-time proxy intelligence across residential &amp; mobile networks
+        &nbsp;·&nbsp; Operational</footer>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.51/build/spline-viewer.js"></script>
+  <script>
+    /* ── ISP Data (name + ASN) ───────────────────────────────── */
+    const ISP_LIST = [
+      // Major UK providers
+      { name: "Virgin Media", asn: "AS5089" },
+      { name: "British Telecommunications", asn: "AS2856" },
+      { name: "BT Business", asn: "AS2856" },
+      { name: "Sky UK Limited", asn: "AS5607" },
+      { name: "Sky Broadband", asn: "AS5607" },
+      { name: "EE Limited", asn: "AS12576" },
+      { name: "EE Mobile", asn: "AS12576" },
+      { name: "Vodafone Limited", asn: "AS1273" },
+      { name: "Vodafone Mobile", asn: "AS25135" },
+      { name: "TalkTalk", asn: "AS13285" },
+      { name: "Three UK", asn: "AS35228" },
+      { name: "O2 UK", asn: "AS8343" },
+      { name: "Plusnet", asn: "AS6871" },
+      { name: "Now Broadband", asn: "AS5607" },
+      { name: "Gamma Telecom Holdings", asn: "AS31655" },
+      { name: "Zen Internet", asn: "AS13037" },
+      { name: "AAISP", asn: "AS20712" },
+      { name: "Hyperoptic", asn: "AS35575" },
+      { name: "Gigaclear", asn: "AS62310" },
+      { name: "Vodafone Enterprise", asn: "AS1616" },
+      { name: "CityFibre", asn: "AS39281" },
+      { name: "Community Fibre", asn: "AS50607" },
+      { name: "Zzoomm", asn: "AS209652" },
+      { name: "Trooli", asn: "AS397143" },
+      { name: "Wavenet Limited", asn: "AS5413" },
+      { name: "Vorboss Limited", asn: "AS25160" },
+      { name: "Talia Limited", asn: "AS42705" },
+      { name: "Aspire Technology", asn: "AS51043" },
+      { name: "IDNet", asn: "AS29527" },
+      { name: "Entanet", asn: "AS8426" },
+      { name: "Daisy Communications", asn: "AS20547" },
+      { name: "BT Wholesale", asn: "AS5400" },
+      { name: "O2 Business", asn: "AS8343" },
+      { name: "Vodafone Business", asn: "AS1273" },
+      { name: "SSE Enterprise", asn: "AS9105" },
+      { name: "Exa Networks", asn: "AS57976" },
+      { name: "Andrews & Arnold", asn: "AS20712" },
+      { name: "Jisc", asn: "AS786" },
+      { name: "Janet Network", asn: "AS786" },
+      { name: "KCOM Group", asn: "AS12390" },
+      { name: "FibreNest", asn: "AS205423" },
+      { name: "Giganet", asn: "AS202422" },
+      { name: "Voneus", asn: "AS204961" },
+      { name: "B4RN", asn: "AS59556" },
+      { name: "Fibrus", asn: "AS211330" },
+      { name: "BeFibre", asn: "AS210851" },
+      { name: "Wildanet", asn: "AS35345" },
+      { name: "Lightspeed Broadband", asn: "AS199464" },
+      { name: "Grain Connect", asn: "AS58252" },
+      { name: "Jurassic Fibre", asn: "AS49375" },
+      { name: "Swish Fibre", asn: "AS202521" },
+      { name: "Quickline", asn: "AS43765" },
+      { name: "Airband", asn: "AS198425" },
+      { name: "WightFibre", asn: "AS29467" },
+      { name: "toob", asn: "AS208493" },
+      { name: "Brsk", asn: "AS210741" },
+      { name: "YouFibre", asn: "AS213038" },
+      { name: "Lothian Broadband", asn: "AS206305" },
+      { name: "Borderlight", asn: "AS25291" },
+      { name: "Cornerstone", asn: "AS60334" },
+      { name: "4th Utility", asn: "AS208885" },
+      { name: "Rebel Internet", asn: "AS215162" },
+      { name: "Cuckoo", asn: "AS13285" },
+      { name: "Origin Broadband", asn: "AS13285" },
+      { name: "Utility Warehouse", asn: "AS13285" },
+      { name: "COLT Technology", asn: "AS8220" },
+      { name: "M247 Ltd", asn: "AS9009" },
+      { name: "ClaraNET", asn: "AS8426" },
+      { name: "Hutchison 3G UK", asn: "AS60339" },
+      { name: "Gamma Telecom", asn: "AS31655" },
+      { name: "TELECITYGROUP", asn: "AS15830" },
+      { name: "IOMART CLOUD", asn: "AS20860" },
+      { name: "Rackspace Ltd", asn: "AS15395" },
+      { name: "Liquid Telecommunications", asn: "AS30844" },
+      { name: "Exponential-E Ltd", asn: "AS25180" },
+      { name: "VeloxServ Communications", asn: "AS3170" },
+      { name: "AF Blakemore & Son", asn: "AS3206" },
+      { name: "Bogons Ltd", asn: "AS3213" },
+      { name: "Flownet Solutions", asn: "AS60894" },
+      { name: "SIGNALX CLOUD", asn: "AS214714" },
+      { name: "HybrIT Services", asn: "AS207784" },
+      { name: "NWIP Ltd", asn: "AS25582" },
+      { name: "Extraordinary Managed", asn: "AS30827" },
+      { name: "Redinet Limited", asn: "AS50930" },
+      { name: "Fitnexe Limited", asn: "AS213712" },
+      { name: "CSCM Limited", asn: "AS213692" },
+      { name: "SECUREEND LTD", asn: "AS208417" },
+      { name: "Broadsoft LTD", asn: "AS35180" },
+      { name: "LIFETIME STUDIOS", asn: "AS205182" },
+      { name: "IQVIA SOLUTIONS", asn: "AS51303" },
+      { name: "KnownSRV Ltd", asn: "AS200514" },
+      { name: "Genius Sports UK", asn: "AS209324" },
+      { name: "Akamai UK", asn: "AS34164" },
+      { name: "Fastly", asn: "AS54113" },
+      { name: "Cloudflare", asn: "AS13335" },
+      { name: "Amazon AWS", asn: "AS16509" },
+      { name: "Microsoft Azure", asn: "AS8075" },
+      { name: "Google Cloud", asn: "AS15169" },
+      { name: "DigitalOcean", asn: "AS14061" },
+      { name: "OVH", asn: "AS16276" },
+      { name: "Hetzner", asn: "AS24940" },
+      { name: "Linode", asn: "AS12222" },
+      { name: "Vultr", asn: "AS64515" },
+      { name: "Oracle Cloud", asn: "AS31898" },
+      { name: "IBM Cloud", asn: "AS36459" },
+      { name: "Apple Inc", asn: "AS714" },
+      { name: "Meta", asn: "AS32934" },
+      { name: "Twitter", asn: "AS13414" },
+      { name: "Netflix", asn: "AS2906" },
+      { name: "Steam", asn: "AS32590" },
+      { name: "Riot Games", asn: "AS6507" },
+      { name: "Twitch", asn: "AS46489" },
+      { name: "Discord", asn: "AS30722" },
+      { name: "Zoom", asn: "AS12586" },
+      { name: "Salesforce", asn: "AS14340" },
+      { name: "GitHub", asn: "AS36459" },
+      { name: "GitLab", asn: "AS4031" },
+      { name: "Wix", asn: "AS58182" },
+      { name: "Squarespace", asn: "AS29952" },
+      { name: "Shopify", asn: "AS32098" },
+      { name: "Adobe", asn: "AS14239" },
+      { name: "Beeks Financial", asn: "AS57318" },
+      { name: "Commsworld", asn: "AS41604" },
+      { name: "Fasthosts", asn: "AS8553" },
+      { name: "Heart Internet", asn: "AS8553" },
+      { name: "Tsohost", asn: "AS8553" },
+      { name: "Lumen", asn: "AS3356" },
+      { name: "CenturyLink", asn: "AS3356" },
+      { name: "GTT", asn: "AS3257" },
+      { name: "Zayo", asn: "AS6461" },
+      { name: "Tata Communications", asn: "AS6453" },
+      { name: "Telia", asn: "AS1299" },
+      { name: "NTT", asn: "AS2914" },
+      { name: "Orange", asn: "AS5511" },
+      { name: "Deutsche Telekom", asn: "AS3320" },
+      { name: "T-Systems", asn: "AS3320" },
+      { name: "Swisscom", asn: "AS3303" },
+      { name: "Verizon", asn: "AS701" },
+      { name: "AT&T", asn: "AS7018" },
+      { name: "Sprint", asn: "AS1239" },
+      { name: "Comcast", asn: "AS7922" },
+      { name: "Charter", asn: "AS20115" },
+      { name: "Cox", asn: "AS22773" },
+      { name: "Bell Canada", asn: "AS577" },
+      { name: "Rogers", asn: "AS812" },
+      { name: "Telus", asn: "AS852" },
+      { name: "Singtel", asn: "AS7473" },
+      { name: "Softbank", asn: "AS17676" },
+      { name: "Telstra", asn: "AS1221" },
+      { name: "Optus", asn: "AS1221" },
+      { name: "Hutchison HK", asn: "AS9304" },
+    ];
+
+    /* highlight matching text */
+    function hl(text, q) {
+      if (!q) return esc(text);
+      const i = text.toLowerCase().indexOf(q.toLowerCase());
+      if (i < 0) return esc(text);
+      return esc(text.slice(0, i)) + '<em>' + esc(text.slice(i, i + q.length)) + '</em>' + esc(text.slice(i + q.length));
+    }
+
+    /* ── Autocomplete ────────────────────────────────────────── */
+    let acFocusIdx = -1, curIsp = 'Virgin Media', curAsn = 'AS5089';
+
+    function renderDropdown(q) {
+      const dd = $('acDropdown');
+      const filtered = q
+        ? ISP_LIST.filter(x => x.name.toLowerCase().includes(q.toLowerCase()) || x.asn.toLowerCase().includes(q.toLowerCase()))
+        : ISP_LIST;
+
+      if (!filtered.length) {
+        dd.innerHTML = '<div class="ac-no-result">No ISPs found for "' + esc(q) + '" — type will be used as-is</div>';
+        acFocusIdx = -1; return;
+      }
+
+      dd.innerHTML = filtered.map((x, i) =>
+        `<div class="ac-item" data-name="${esc(x.name)}" data-asn="${esc(x.asn)}" data-idx="${i}" onmousedown="selectIsp('${esc(x.name)}','${esc(x.asn)}')">
+       <span class="ac-item-name">${hl(x.name, q)}</span>
+       <span class="ac-item-asn">${esc(x.asn)}</span>
+     </div>`
+      ).join('');
+      acFocusIdx = -1;
+    }
+
+    function openDd() {
+      renderDropdown($('ispInput').value.trim());
+      $('acDropdown').classList.add('open');
+    }
+    function closeDd() { setTimeout(() => $('acDropdown').classList.remove('open'), 120); }
+
+    function selectIsp(name, asn) {
+      curIsp = name; curAsn = asn; $('ispInput').value = name;
+      $('acDropdown').classList.remove('open');
+      $('acClear').classList.add('show');
+    }
+    function clearIsp() { curIsp = ''; curAsn = ''; $('ispInput').value = ''; $('acClear').classList.remove('show'); $('ispInput').focus(); openDd(); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const inp = $('ispInput');
+      inp.addEventListener('focus', openDd);
+      inp.addEventListener('blur', closeDd);
+      inp.addEventListener('input', () => {
+        curIsp = inp.value; renderDropdown(inp.value.trim());
+        $('acDropdown').classList.add('open');
+        $('acClear').classList[inp.value ? 'add' : 'remove']('show');
+      });
+      inp.addEventListener('keydown', e => {
+        const items = [...$('acDropdown').querySelectorAll('.ac-item')];
+        if (e.key === 'ArrowDown') { e.preventDefault(); acFocusIdx = Math.min(acFocusIdx + 1, items.length - 1); items.forEach((el, i) => el.classList.toggle('focused', i === acFocusIdx)); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); acFocusIdx = Math.max(acFocusIdx - 1, 0); items.forEach((el, i) => el.classList.toggle('focused', i === acFocusIdx)); }
+        else if (e.key === 'Enter' && acFocusIdx >= 0) { const itm = items[acFocusIdx]; selectIsp(itm.dataset.name, itm.dataset.asn); }
+        else if (e.key === 'Escape') { $('acDropdown').classList.remove('open'); }
+      });
+      // click outside closes
+      document.addEventListener('mousedown', e => {
+        if (!$('acWrap').contains(e.target)) $('acDropdown').classList.remove('open');
+        if ($('addrDropdown') && !$('addrDropdown').parentNode.contains(e.target)) $('addrDropdown').classList.remove('open');
+      });
+
+      // Enter-to-login / Enter-to-register
+      const bindEnter = (id, fn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', e => { if (e.key === 'Enter') fn(); });
+      };
+      bindEnter('auth-user', () => doAuthAction('login'));
+      bindEnter('auth-pass', () => doAuthAction('login'));
+      bindEnter('reg-user', () => doAuthAction('register'));
+      bindEnter('reg-pass', () => doAuthAction('register'));
+    });
+
+    /* ── Address Autocomplete ─────────────────────────────────── */
+    let addrTid;
+    function onAddrInput(q) {
+      clearTimeout(addrTid);
+      const dd = $('addrDropdown');
+      const btn = $('addrClear');
+      btn.classList[q ? 'add' : 'remove']('show');
+      if (q.length < 2) { dd.classList.remove('open'); return; }
+      addrTid = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/geocode/${encodeURIComponent(q)}`).then(r => r.json());
+          if (!res.results || !res.results.length) { dd.classList.remove('open'); return; }
+
+          dd.innerHTML = res.results.map(l => {
+            const pmatch = l.display_name.match(/[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}/i);
+            const postcode = pmatch ? pmatch[0].toUpperCase() : l.display_name.split(',')[0].trim();
+            return `
+              <div class="ac-item" onmousedown='selectAddr(${JSON.stringify(l).replace(/'/g, "&#39;")})'>
+                <div class="ac-item-main" style="font-size: 14px; font-weight: 700;">${esc(postcode)}</div>
+              </div>`;
+          }).join('');
+          dd.classList.add('open');
+        } catch (e) { }
+      }, 350);
+    }
+    function selectAddr(obj) {
+      const pmatch = obj.display_name.match(/[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}/i);
+      $('pcInput').value = pmatch ? pmatch[0].toUpperCase() : obj.display_name.split(',')[0].trim();
+      pcLat = obj.lat; pcLon = obj.lon;
+      $('addrDropdown').classList.remove('open');
+
+      const city = obj.admin_district || obj.admin_ward || '';
+      setText('f-city', city || '—');
+      setText('f-county', obj.admin_county || '—');
+      setText('f-region', obj.region || '—');
+      setText('f-country', obj.country || '—');
+      setText('f-lat', obj.lat || '—');
+      setText('f-lon', obj.lon || '—');
+      setSt('s1status', '✓ Property selected', 'ok');
+
+      if (city && $('targetCityInput')) {
+        $('targetCityInput').value = city;
+      }
+    }
+    function clearAddr() {
+      $('pcInput').value = '';
+      pcLat = null; pcLon = null;
+      $('addrClear').classList.remove('show');
+      $('addrDropdown').classList.remove('open');
+      $('pcInput').focus();
+    }
+
+    /* ── Stepper UI ─────────────────────────────────────────── */
+    function showStage(st) {
+      for (let i = 1; i <= 4; i++) {
+        const pan = $('pane-st' + i);
+        const btn = $('btn-st' + i);
+        if (!pan || !btn) continue;
+        if (i === st) {
+          pan.style.display = 'block';
+          btn.classList.add('active');
+        } else {
+          pan.style.display = 'none';
+          btn.classList.remove('active');
+        }
+      }
+    }
+
+    /* ── State ──────────────────────────────────────────────── */
+    let curType = 'residential', pcLat = null, pcLon = null, proxyLine = '', busy = false;
+    function $(id) { return document.getElementById(id); }
+
+    /* ── Init ───────────────────────────────────────────────── */
+    addEventListener('DOMContentLoaded', async () => {
+      if (isAuthed()) showApp();
+      try {
+        const cfg = await fetch('/api/config').then(r => r.json());
+        if (cfg.residential_user) $('res-user').value = cfg.residential_user;
+        if (cfg.residential_pass) $('res-pass').value = cfg.residential_pass;
+        if (cfg.mobile_user) $('mob-user').value = cfg.mobile_user;
+        if (cfg.mobile_pass) $('mob-pass').value = cfg.mobile_pass;
+        refreshCredUI('residential'); refreshCredUI('mobile');
+        if (cfg.proxy_type) setType(cfg.proxy_type);
+        if (cfg.target_isp) { curIsp = cfg.target_isp; curAsn = cfg.target_asn || ''; $('ispInput').value = cfg.target_isp; $('acClear').classList.add('show'); }
+        else { $('ispInput').value = 'Virgin Media'; curIsp = 'Virgin Media'; curAsn = 'AS5089'; $('acClear').classList.add('show'); }
+      } catch { }
+      $('pcInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
+      $('repIpInput').addEventListener('keydown', e => { if (e.key === 'Enter') doRepCheck(); });
+    });
+
+    /* ── Network type ───────────────────────────────────────── */
+    function setType(t) {
+      curType = t;
+      document.querySelectorAll('.seg-btn').forEach((b, i) => b.classList.toggle('active', i === (t === 'residential' ? 0 : 1)));
+      $('wrap-residential').style.display = t === 'residential' ? '' : 'none';
+      $('wrap-mobile').style.display = t === 'mobile' ? '' : 'none';
+    }
+
+    /* ── Creds ──────────────────────────────────────────────── */
+    function refreshCredUI(pt) {
+      const u = $(pt === 'residential' ? 'res-user' : 'mob-user').value.trim();
+      const p = $(pt === 'residential' ? 'res-pass' : 'mob-pass').value.trim();
+      $(`panel-${pt}`).style.display = (u && p) ? 'none' : 'block';
+      $('globalResetBtn').style.display = ($('res-user').value.trim() && $('res-pass').value.trim()) || ($('mob-user').value.trim() && $('mob-pass').value.trim()) ? 'block' : 'none';
+    }
+    async function saveCred(pt) {
+      const uEl = $(pt === 'residential' ? 'res-user' : 'mob-user');
+      const pEl = $(pt === 'residential' ? 'res-pass' : 'mob-pass');
+      if (!uEl.value.trim() || !pEl.value.trim()) { toast('⚠ Enter both fields'); return; }
+      await postJson('/api/config', { [`${pt}_user`]: uEl.value.trim(), [`${pt}_pass`]: pEl.value.trim() });
+      refreshCredUI(pt); toast(`Access saved`); log(`Access saved`, 'ok');
+    }
+    async function resetAllCreds() {
+      await postJson('/api/config', { residential_user: '', residential_pass: '', mobile_user: '', mobile_pass: '' });
+      $('res-user').value = ''; $('res-pass').value = '';
+      $('mob-user').value = ''; $('mob-pass').value = '';
+      refreshCredUI('residential'); refreshCredUI('mobile');
+      toast('Access reset');
+    }
+
+    /* ── Postcode ───────────────────────────────────────────── */
+    async function doLookup() {
+      const q = $('pcInput').value.trim();
+      if (!q) { setSt('s1status', '⚠ Enter a postcode or address', 'warn'); return; }
+      const btn = $('lookupBtn'); btn.textContent = '…'; btn.disabled = true;
+      setSt('s1status', 'Resolving location…');
+      try {
+        const d = await fetch(`/api/geocode/${encodeURIComponent(q)}`).then(r => r.json());
+        if (d.status !== 200) throw new Error(d.error || 'Not found');
+        const r = d.result || (d.results && d.results[0]);
+        if (!r) throw new Error('Not found');
+        pcLat = r.latitude || r.lat;
+        pcLon = r.longitude || r.lon;
+        setText('f-city', r.admin_district || r.admin_ward || '—');
+        setText('f-county', r.admin_county || '—');
+        setText('f-region', r.region || '—');
+        setText('f-country', r.country || '—');
+        setText('f-lat', pcLat || '—');
+        setText('f-lon', pcLon || '—');
+        setSt('s1status', '✓ Location resolved', 'ok');
+        setTimeout(() => showStage(2), 600); // Auto-advance to proxy finder
+      } catch (e) { setSt('s1status', `✗ ${e.message}`, 'err'); }
+      finally { btn.textContent = 'Look Up'; btn.disabled = false; }
+    }
+    function copyCity() { const t = $('f-city').textContent; if (t && t !== '—') navigator.clipboard.writeText(t).then(() => toast('✓ City copied')); }
+
+    /* ── Find proxy ─────────────────────────────────────────── */
+    async function doFind() {
+      if (busy) return; busy = true;
+      const btn = $('findBtn'); btn.disabled = true; btn.textContent = '⏳ Searching…';
+      clearLog(); setProg(0, true); setSt('findStatus', 'Initialising…');
+      $('detailGrid').style.display = 'none';
+      $('resultBox').innerHTML = '<span class="rph">Searching…</span>';
+      $('resultBox').classList.remove('glow');
+      const isp = curIsp || $('ispInput').value.trim() || 'Virgin Media';
+      const asn = curAsn || (isp === 'Virgin Media' ? 'AS5089' : '');
+      const city = $('targetCityInput').value.trim();
+      await postJson('/api/config', { proxy_type: curType, target_isp: isp, target_asn: asn });
+      try {
+        const resp = await fetch('/api/find-proxy', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ptype: curType, lat: pcLat, lon: pcLon, targetIsp: isp, targetAsn: asn, targetCity: city })
+        });
+        if (!resp.ok) { const e = await resp.json(); alert(e.error || 'Error'); done(); return; }
+        const reader = resp.body.getReader(), dec = new TextDecoder(); let buf = '';
+        while (true) {
+          const { done: d, value: v } = await reader.read(); if (d) break;
+          buf += dec.decode(v, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop();
+          for (const ln of lines) { if (!ln.startsWith('data: ')) continue; try { handleEvt(JSON.parse(ln.slice(6))); } catch { } }
+        }
+      } catch (e) { log(`✗ ${e.message}`, 'err'); setSt('findStatus', '✗ Error', 'err'); }
+      finally { done(); }
+    }
+    function handleEvt(e) {
+      if (e.type === 'log') { log(e.msg, e.tag); return; }
+      if (e.type === 'progress') { setProg(Math.min((e.tested / e.total) * 100, 96), false); setSt('findStatus', `Scanning session ${e.tested} / ${e.total}…`); return; }
+      if (e.type === 'result') {
+        proxyLine = e.line;
+        $('resultBox').textContent = e.line;
+        $('resultBox').classList.add('glow');
+        setText('d-host', e.host); setText('d-port', e.port);
+        setText('d-isp', e.isp); setText('d-ip', e.ip);
+        setText('d-dist', e.dist); setText('d-ping', e.ping);
+        setText('d-user', e.user); setText('d-score', e.score);
+        $('detailGrid').style.display = 'grid';
+        setProg(100, false); setSt('findStatus', '✓ Proxy found — check reputation in Stage 3', 'ok');
+        if (e.ip) {
+          $('repIpInput').value = e.ip;
+          setSt('repStatus', '← IP ready · click Check', 'ok');
+          setTimeout(() => showStage(4), 800); // Auto-advance to results
+        }
+        return;
+      }
+      if (e.type === 'error') { alert(e.msg); setSt('findStatus', '✗ See log', 'err'); }
+    }
+    function done() { busy = false; const b = $('findBtn'); b.disabled = false; b.textContent = '⚡ Find Proxy'; }
+    function copyResult() { if (!proxyLine) { toast('No result yet'); return; } navigator.clipboard.writeText(proxyLine).then(() => toast('✓ Proxy line copied!')); }
+
+    /* ── Reputation ─────────────────────────────────────────── */
+    async function doRepCheck() {
+      const ip = $('repIpInput').value.trim();
+      if (!ip) { toast('⚠ Enter an IP address'); return; }
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { toast('⚠ Invalid IP format'); return; }
+      const btn = $('repBtn'); btn.disabled = true; btn.textContent = '⏳…';
+      showStage(3); // Ensure we are on reputation tab
+      setSt('repStatus', `Checking ${ip} across 3 databases…`);
+      $('repScoreWrap').classList.add('show');
+      $('srcList').innerHTML = '<div style="color:var(--muted);font-size:12px;padding:4px 0">Fetching…</div>';
+      const ring = $('repRing'); ring.className = 'rep-ring unknown'; $('repNum').textContent = '…';
+      $('repVerdict').textContent = 'Checking…'; $('repVerdict').className = 'rep-verdict unknown';
+      try {
+        const r = await postJson('/api/check-ip', { ip });
+        if (r.error) { toast('✗ ' + r.error); return; }
+        renderRep(r);
+      } catch (e) { setSt('repStatus', `✗ ${e.message}`, 'err'); $('srcList').innerHTML = ''; }
+      finally { btn.disabled = false; btn.textContent = 'Check'; }
+    }
+    function renderRep(d) {
+      const { ip, overall, verdict, results } = d;
+      $('repRing').className = `rep-ring ${verdict}`; $('repNum').textContent = overall ?? '?';
+      const vtxt = { clean: '✓ Clean — Safe to use', suspect: '⚠ Suspect — Use with caution', risky: '⛔ Risky — High risk score', unknown: '? Unknown' }[verdict] || '?';
+      $('repVerdict').textContent = vtxt; $('repVerdict').className = `rep-verdict ${verdict}`;
+      $('repSub').textContent = overall !== null ? `Overall: ${overall}/100 · ${results.filter(r => r.score !== null).length} sources` : 'Could not determine';
+      setSt('repStatus', 'Reputation check complete');
+      const list = $('srcList'); list.innerHTML = '';
+      for (const src of results) {
+        const s = src.score, cls = s === null ? 'na' : s <= 20 ? 'clean' : s <= 50 ? 'suspect' : 'risky';
+        const col = s === null ? 'var(--muted)' : s <= 20 ? 'var(--green)' : s <= 50 ? 'var(--amber)' : 'var(--red)';
+        const el = document.createElement('div'); el.className = 'src-card';
+        let detailText = esc(src.detail || '');
+        if (src.source === 'Scamalytics') {
+          const m = (src.detail || '').match(/risk=([^·]+)/i);
+          const riskVal = m ? m[1].trim() : 'unknown';
+          detailText = `risk = ${esc(riskVal)}`;
+        }
+        el.innerHTML = `<div class="src-top"><span class="src-name">${esc(src.source)}</span><span class="src-pill ${cls}">${s === null ? 'N/A' : s + '/100'}</span></div><div class="src-bar-bg"><div class="src-bar-fill" style="width:0%;background:${col}" data-w="${s ?? 0}"></div></div><div class="src-detail">${detailText}</div>`;
+        list.appendChild(el);
+      }
+      requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.src-bar-fill').forEach(b => b.style.width = Math.min(parseInt(b.dataset.w) || 0, 100) + '%'), 60));
+    }
+
+    /* ── Helpers ─────────────────────────────────────────────── */
+    function log(msg, tag = 'info') { console.log(`[${tag}] ${msg}`); }
+    function clearLog() { }
+    /* Removed unused setNav */
+
+    function setText(id, v) { $(id).textContent = v; }
+    function setSt(id, msg, type = '') { const el = $(id); el.textContent = msg; el.style.color = type === 'ok' ? 'var(--green)' : type === 'err' ? 'var(--red)' : type === 'warn' ? 'var(--amber)' : 'var(--muted)'; }
+    function setProg(pct, ind) { const b = $('progBar'); if (ind) { b.classList.add('pulse'); b.style.width = ''; } else { b.classList.remove('pulse'); b.style.width = pct + '%'; } }
+    async function postJson(url, body) { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function showAuth(mode) {
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+    }
+
+    const AUTH_KEY = 'madproxy_authed_v1';
+    function setAuthed(v) { try { localStorage.setItem(AUTH_KEY, v ? '1' : '0'); } catch { } }
+    function isAuthed() { try { return localStorage.getItem(AUTH_KEY) === '1'; } catch { return false; } }
+    function showApp() {
+      document.getElementById('authPage').style.display = 'none';
+      document.getElementById('appLayer').style.display = 'block';
+    }
+    function showLogin() {
+      document.getElementById('authPage').style.display = 'flex';
+      document.getElementById('appLayer').style.display = 'none';
+    }
+    function doLogout() {
+      setAuthed(false);
+      showLogin();
+      toast('Logged out');
+    }
+
+    async function doAuthAction(mode) {
+      const u = document.getElementById(mode === 'login' ? 'auth-user' : 'reg-user').value.trim();
+      const p = document.getElementById(mode === 'login' ? 'auth-pass' : 'reg-pass').value.trim();
+      if (!u || !p) { toast('Missing credentials'); return; }
+
+      try {
+        const res = await postJson(mode === 'login' ? '/api/login' : '/api/register', { user: u, pass: p });
+        if (res.error) { toast(res.error); return; }
+
+        if (mode === 'register') {
+          toast('Account created! Please login.');
+          showAuth('login');
+        } else {
+          setAuthed(true);
+          showApp();
+          toast('✓ Session Authorized');
+        }
+      } catch (e) { toast('Connection failed'); }
+    }
+    let _tid;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(_tid);
+      _tid = setTimeout(() => el.classList.remove('show'), 1500);
+    }
+
+  </script>
+</body>
+
+</html>

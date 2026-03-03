@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log*
+package-lock.json
+yarn.lock
+
+config.json
+madcredentials.json
+.env
+
+.DS_Store
+Thumbs.db
+*.log
+
